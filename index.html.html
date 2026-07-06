@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbiq — AI FinOps & Rebilling for Agencies</title>
+<meta name="description" content="Meter every AI call by client, cap budgets, and send white-label invoices with margin.">
+<style>
+:root{
+  --canvas:#FFFEFB; --soft:#F8F4F0; --ink:#201515; --ink-soft:#2F2A26;
+  --primary:#FF4F00; --primary-dark:#E64700; --tint:#FFF0E8;
+  --body:#605D52; --body-mid:#939084; --mute:#C5C0B1;
+  --r:12px;
+  --font:Pretendard,"Noto Sans JP",Inter,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+}
+/* 일본어 선택 시 일본어 글리프 우선 */
+html[lang="ja"]{--font:"Noto Sans JP",Inter,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;}
+html[lang="en"]{--font:Inter,-apple-system,"Segoe UI",sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--canvas);color:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{color:var(--ink);line-height:1.25;letter-spacing:-.01em}
+section{padding:88px 0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--body);margin-bottom:14px}
+.dark .eyebrow{color:var(--mute)}
+.sec-title{font-size:32px;font-weight:700;margin-bottom:14px}
+.sec-sub{max-width:640px;margin-bottom:44px}
+a{color:inherit}
+button{font-family:var(--font);cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:4px}
+
+.rv{opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,254,251,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--soft)}
+.nav-in{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:21px;font-weight:800;color:var(--primary);letter-spacing:-.02em;text-decoration:none}
+.nav-links{display:flex;gap:22px;align-items:center;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--body)}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--primary);color:#FFFEFB;border:none;border-radius:var(--r);font-weight:600;text-decoration:none;transition:transform .15s ease,background .15s ease}
+.btn:hover{background:var(--primary-dark);transform:translateY(-2px)}
+.btn-sm{padding:9px 18px;font-size:14.5px}
+.btn-lg{padding:14px 28px;font-size:17px}
+
+/* language switcher (nav) */
+.lang{display:flex;gap:2px;background:var(--soft);border-radius:99px;padding:3px}
+.lang button{background:none;border:none;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--body-mid)}
+.lang button.on{background:var(--ink);color:#FFFEFB}
+
+/* language modal */
+
+/* hero */
+.hero{padding:76px 0 84px}
+.hero-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.hero h1 em{font-style:normal;color:var(--primary)}
+.hero-sub{font-size:19px;max-width:520px;margin-bottom:30px}
+.lead-form{display:flex;gap:10px;flex-wrap:wrap;max-width:560px}
+.lead-form input,.lead-form select{padding:13px 16px;border:1px solid var(--mute);border-radius:var(--r);font-size:15.5px;font-family:var(--font);background:#fff;color:var(--ink)}
+.lead-form input{flex:1 1 200px;min-width:0}
+.lead-form select{flex:0 0 auto}
+.micro{font-size:13px;color:var(--body-mid);margin-top:12px}
+.form-done{display:none;background:var(--tint);border:1px solid var(--primary);border-radius:var(--r);padding:16px 20px;color:var(--ink);font-weight:600;max-width:560px}
+
+.shot{background:#fff;border:1px solid var(--mute);border-radius:var(--r);overflow:hidden;box-shadow:0 8px 32px rgba(32,21,21,.08)}
+.shot-bar{display:flex;align-items:center;gap:6px;background:var(--soft);padding:9px 12px;border-bottom:1px solid #EDE8E1}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.shot-url{margin-left:8px;background:#fff;border-radius:6px;font-size:11px;color:var(--body-mid);padding:3px 10px;flex:1}
+.app{display:flex;min-height:300px;font-size:11.5px}
+.side{background:var(--ink);color:var(--mute);width:148px;flex:none;padding:12px 0}
+.side .brand{color:var(--primary);font-weight:800;font-size:13px;padding:0 14px 10px}
+.side-item{display:flex;justify-content:space-between;padding:7px 14px;color:#C9C3BA}
+.side-item.on{background:var(--ink-soft);color:#FFFEFB;border-left:3px solid var(--primary);padding-left:11px}
+.side-item span:last-child{color:var(--body-mid)}
+.main{flex:1;background:var(--canvas);padding:12px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.kpi{background:#fff;border:1px solid #EDE8E1;border-radius:8px;padding:8px 10px}
+.kpi b{display:block;font-size:14px;color:var(--ink)}
+.kpi.hot b{color:var(--primary)}
+.kpi span{font-size:9.5px;color:var(--body-mid)}
+table.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #EDE8E1;border-radius:8px;overflow:hidden}
+.tbl th{background:var(--soft);color:var(--body);font-size:9.5px;text-align:left;padding:6px 8px;font-weight:700;letter-spacing:.04em}
+.tbl td{padding:6px 8px;border-top:1px solid #F1ECE5;color:var(--ink);white-space:nowrap}
+.badge{display:inline-block;font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--soft);color:var(--body)}
+.badge.o{background:var(--tint);color:var(--primary)}
+.spark{display:inline-flex;align-items:flex-end;gap:1.5px;height:14px}
+.spark i{width:3.5px;background:var(--mute);border-radius:1px}
+.spark i.hi{background:var(--primary)}
+
+.dark{background:var(--ink);color:var(--mute)}
+.dark .sec-title{color:#FFFEFB}
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pain{background:var(--ink-soft);border-radius:var(--r);padding:26px}
+.pain b{display:block;color:#FFFEFB;font-size:18px;margin:0 0 10px}
+.pain .no{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:14px}
+.pain-sum{margin-top:30px;font-size:17px;color:#FFFEFB;font-weight:600}
+.pain-sum em{font-style:normal;color:var(--primary)}
+
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:stretch}
+.sliders{display:flex;flex-direction:column;gap:26px;justify-content:center}
+.sl label{display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.sl label output{color:var(--primary);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--primary);height:28px}
+.calc-card{background:var(--tint);border:1px solid var(--primary);border-radius:var(--r);padding:34px;display:flex;flex-direction:column;justify-content:center}
+.calc-card .lbl{font-size:14px;font-weight:700;color:var(--body);letter-spacing:.06em;text-transform:uppercase}
+.calc-big{font-size:clamp(40px,5vw,58px);font-weight:800;color:var(--primary);letter-spacing:-.02em;margin:4px 0 6px}
+.calc-big small{font-size:.42em;font-weight:700;color:var(--body)}
+.calc-rows{margin-top:16px;border-top:1px solid #F3C9B2;padding-top:14px;font-size:15px}
+.calc-rows div{display:flex;justify-content:space-between;padding:3px 0}
+.calc-rows .net{font-weight:800;color:var(--ink);font-size:17px}
+.calc-note{font-size:12px;color:var(--body-mid);margin-top:14px}
+
+.soft-band{background:var(--soft)}
+.how{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch}
+.how-card{background:var(--canvas);border:1px solid #EAE4DB;border-radius:var(--r);padding:24px}
+.how-card.hot{background:var(--primary);border-color:var(--primary);color:#FFE3D5}
+.how-card b{display:block;font-size:18px;color:var(--ink);margin-bottom:8px}
+.how-card.hot b{color:#FFFEFB}
+.how-arrow{align-self:center;color:var(--ink);font-size:22px;font-weight:700}
+.how-note{margin-top:26px;background:var(--canvas);border-radius:var(--r);padding:16px 22px;font-size:15px;color:var(--ink)}
+.how-note b{color:var(--primary)}
+
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.tab{background:var(--soft);border:1px solid transparent;border-radius:99px;padding:9px 18px;font-size:14.5px;font-weight:600;color:var(--body)}
+.tab[aria-selected=true]{background:var(--ink);color:#FFFEFB}
+.pane{display:none}
+.pane.on{display:block}
+.gauge-row{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #F1ECE5}
+.gauge{height:12px;border-radius:6px;background:var(--soft);position:relative;overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.g-ok i{background:#D9D2C6}.g-warn i{background:#FFD8C4}.g-over i{background:var(--primary)}
+.gauge-pct{font-size:10.5px;color:var(--body-mid);width:150px;text-align:right}
+.inv{display:flex;gap:12px}
+.inv-paper{flex:1.4;background:#fff;border:1px solid #EDE8E1;border-radius:8px;padding:14px}
+.inv-paper h4{font-size:12px;color:var(--ink)}
+.inv-logo{width:74px;height:16px;background:var(--soft);border-radius:4px;border:1px dashed var(--mute);font-size:8px;color:var(--body-mid);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.inv-line{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink);padding:4px 0;border-top:1px solid #F4EFE9}
+.inv-line.total{font-weight:800;border-top:2px solid var(--ink)}
+.inv-line.fee{color:var(--primary);font-weight:700}
+.inv-ctrl{flex:1;background:var(--soft);border-radius:8px;padding:14px;font-size:11px;color:var(--ink)}
+.inv-ctrl label{display:block;font-weight:700;margin:8px 0 4px}
+.inv-ctrl .field{background:#fff;border:1px solid var(--mute);border-radius:6px;padding:5px 8px}
+.send{margin-top:12px;width:100%;background:var(--primary);color:#fff;border:none;border-radius:8px;padding:8px;font-weight:700;font-size:11px}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{background:var(--canvas);border:1px solid #E7E1D8;border-radius:var(--r);padding:30px;display:flex;flex-direction:column}
+.plan.hot{background:var(--ink);border-color:var(--ink);color:var(--mute);position:relative}
+.plan .pop{position:absolute;top:-13px;left:26px;background:var(--primary);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:4px 12px}
+.plan h3{font-size:19px;margin-bottom:6px}
+.plan.hot h3{color:#FFFEFB}
+.plan .price{font-size:34px;font-weight:800;color:var(--ink);margin:8px 0 2px}
+.plan.hot .price{color:#FFFEFB}
+.plan .per{font-size:13.5px;color:var(--body-mid);margin-bottom:18px}
+.plan ul{list-style:none;font-size:15px;display:flex;flex-direction:column;gap:9px;margin-bottom:26px}
+.plan li::before{content:"—";color:var(--primary);margin-right:8px;font-weight:700}
+.plan .btn{margin-top:auto;text-align:center}
+.plan .btn.ghost{background:transparent;border:1px solid var(--mute);color:var(--ink)}
+.plan .btn.ghost:hover{border-color:var(--ink)}
+
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.trust div{background:var(--soft);border-radius:var(--r);padding:24px}
+.trust b{display:block;color:var(--ink);font-size:17px;margin-bottom:8px}
+.faq{max-width:760px}
+.q{border-bottom:1px solid #EAE4DB}
+.q button{width:100%;background:none;border:none;text-align:left;padding:20px 40px 20px 0;font-size:17px;font-weight:600;color:var(--ink);position:relative}
+.q button::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--primary);font-weight:400;transition:transform .2s}
+.q.open button::after{transform:translateY(-50%) rotate(45deg)}
+.q .a{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.q.open .a{max-height:320px}
+.q .a p{padding:0 0 20px;font-size:15.5px}
+
+.final h2{font-size:clamp(28px,3.6vw,42px);color:#FFFEFB;margin-bottom:14px;letter-spacing:-.015em}
+.final p{max-width:620px;margin-bottom:30px}
+.final em{font-style:normal;color:var(--primary)}
+footer{background:var(--ink);border-top:1px solid var(--ink-soft);color:var(--body-mid);font-size:13.5px;padding:26px 0}
+.foot{max-width:1120px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.ab{position:fixed;bottom:18px;right:18px;z-index:99;background:var(--ink);color:#FFFEFB;border-radius:99px;padding:8px 8px 8px 16px;font-size:12.5px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(32,21,21,.3)}
+.ab button{background:var(--ink-soft);border:none;color:var(--mute);border-radius:99px;padding:5px 12px;font-weight:700;font-size:12px}
+.ab button.on{background:var(--primary);color:#fff}
+
+@media (max-width:1024px){
+  .hero-grid,.calc-grid{grid-template-columns:1fr;gap:36px}
+  .how{grid-template-columns:1fr}
+  .how-arrow{transform:rotate(90deg);justify-self:center}
+  .pains,.plans,.trust{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  section{padding:60px 0}
+  .pains,.plans,.trust{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .nav-links a:not(.btn){display:none}
+  .inv{flex-direction:column}
+  .lead-form select,.lead-form .btn{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="#top">Orbiq</a>
+    <div class="nav-links">
+      <a href="#calc" data-i18n="nav.calc">마진 계산기</a>
+      <a href="#product" data-i18n="nav.product">제품</a>
+      <a href="#pricing" data-i18n="nav.pricing">가격</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="ko">KO</button><button data-lang="en">EN</button><button data-lang="ja">JA</button>
+      </div>
+      <a class="btn btn-sm" href="#final" data-track="cta_click" data-loc="nav" data-i18n="nav.cta">무료 파일럿 시작</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" data-i18n="hero.eyebrow">자동화 에이전시를 위한 AI FinOps</div>
+      <h1 id="hl"></h1>
+      <p class="hero-sub" id="hlsub"></p>
+      <form class="lead-form" data-loc="hero">
+        <input type="email" required data-i18n-ph="form.email" aria-label="email">
+        <select required aria-label="clients">
+          <option value="" disabled selected data-i18n="form.clients">관리 클라이언트 수</option>
+          <option>1–4</option><option>5–14</option><option>15–50</option><option>50+</option>
+        </select>
+        <button class="btn btn-lg" type="submit" data-i18n="form.submit">무료 파일럿 시작</button>
+      </form>
+      <div class="form-done" data-i18n="form.done">신청이 접수됐습니다. 24시간 안에 파일럿 안내를 보내드릴게요.</div>
+      <p class="micro" data-i18n="hero.micro">신용카드 불필요 · 5분 세팅 · API 키는 귀사 소유 그대로</p>
+    </div>
+    <div class="shot rv" aria-hidden="true">
+      <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="shot-url">app.orbiq.kr / dashboard</span></div>
+      <div class="app">
+        <div class="side">
+          <div class="brand">Orbiq</div>
+          <div class="side-item on"><span>Acme Corp</span><span class="num">$312</span></div>
+          <div class="side-item"><span>Bloom D2C</span><span class="num">$188</span></div>
+          <div class="side-item"><span>Northlake</span><span class="num">$451</span></div>
+          <div class="side-item"><span>Verde Foods</span><span class="num">$96</span></div>
+          <div class="side-item"><span data-i18n="app.more">+ 11곳</span><span></span></div>
+        </div>
+        <div class="main">
+          <div class="kpis">
+            <div class="kpi"><span data-i18n="app.kpi1">이번 달 총 지출</span><b class="num">$4,218</b></div>
+            <div class="kpi"><span data-i18n="app.kpi2">전월 대비</span><b class="num">+18%</b></div>
+            <div class="kpi hot"><span data-i18n="app.kpi3">회수 예정 마진</span><b class="num">$843</b></div>
+            <div class="kpi"><span data-i18n="app.kpi4">활성 워크플로우</span><b class="num">37</b></div>
+          </div>
+          <table class="tbl">
+            <tr><th data-i18n="app.th_wf">워크플로우</th><th data-i18n="app.th_calls">호출</th><th data-i18n="app.th_cost">실비</th><th data-i18n="app.th_bill">청구 예정</th><th data-i18n="app.th_7d">7일</th><th data-i18n="app.th_src">소스</th></tr>
+            <tr><td data-i18n="app.wf1">CS 챗봇</td><td class="num">12,400</td><td class="num">$212.40</td><td class="num"><b>$254.88</b></td>
+              <td><span class="spark"><i style="height:5px"></i><i style="height:8px"></i><i style="height:6px"></i><i style="height:10px"></i><i style="height:9px"></i><i class="hi" style="height:13px"></i><i style="height:11px"></i></span></td>
+              <td><span class="badge">Gateway</span></td></tr>
+            <tr><td data-i18n="app.wf2">리드 분류</td><td class="num">3,180</td><td class="num">$64.10</td><td class="num"><b>$76.92</b></td>
+              <td><span class="spark"><i style="height:7px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:7px"></i><i style="height:8px"></i><i style="height:9px"></i><i style="height:8px"></i></span></td>
+              <td><span class="badge">CSV</span></td></tr>
+            <tr><td data-i18n="app.wf3">메일 요약</td><td class="num">1,940</td><td class="num">$35.90</td><td class="num"><b>$43.08</b></td>
+              <td><span class="spark"><i style="height:4px"></i><i style="height:6px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:6px"></i><i style="height:7px"></i><i style="height:9px"></i></span></td>
+              <td><span class="badge o">Vendor API</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PROBLEM ============ -->
+<section class="dark">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="prob.eyebrow">Problem</div>
+    <h2 class="sec-title rv" data-i18n="prob.title">에이전시의 월말은 아직 스프레드시트로 돌아갑니다</h2>
+    <div class="pains">
+      <div class="pain rv"><span class="no">1</span><b data-i18n="prob.p1t">귀속 불가</b><span data-i18n="prob.p1d">프로바이더 청구서는 '키 단위' 합계뿐. 어떤 클라이언트가 얼마 썼는지 몰라 매달 수작업으로 추정합니다.</span></div>
+      <div class="pain rv"><span class="no">2</span><b data-i18n="prob.p2t">마진 포기</b><span data-i18n="prob.p2d">증빙이 없어 청구하면 분쟁, 분쟁이 싫으면 실비만. 받아야 할 운영 수수료가 조용히 증발합니다.</span></div>
+      <div class="pain rv"><span class="no">3</span><b data-i18n="prob.p3t">예산 폭주</b><span data-i18n="prob.p3d">무한 루프 자동화는 월말 청구서로 발견되고, 키 주인인 에이전시가 초과분을 먼저 뒤집어씁니다.</span></div>
+    </div>
+    <p class="pain-sum rv" data-i18n="prob.sum">이건 '불편'이 아니라 돈입니다 — 클라이언트 15곳 × 월 $300 × 마진 20%만 잡아도, <em>매달 $900</em>을 근거가 없어서 포기하는 셈이니까요.</p>
+  </div>
+</section>
+
+<!-- ============ CALCULATOR ============ -->
+<section id="calc">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="calc.eyebrow">Margin calculator</div>
+    <h2 class="sec-title rv" data-i18n="calc.title">귀사가 매달 놓치는 마진, 직접 계산해 보세요</h2>
+    <div class="calc-grid">
+      <div class="sliders rv">
+        <div class="sl">
+          <label><span data-i18n="calc.s1">관리 클라이언트 수</span> <output id="oC" class="num">15</output></label>
+          <input type="range" id="rC" min="1" max="50" value="15" aria-label="clients">
+        </div>
+        <div class="sl">
+          <label><span data-i18n="calc.s2">클라이언트당 월 AI 비용</span> <output id="oM" class="num">$300</output></label>
+          <input type="range" id="rM" min="50" max="2000" step="50" value="300" aria-label="cost">
+        </div>
+        <div class="sl">
+          <label><span data-i18n="calc.s3">운영 마진율</span> <output id="oR" class="num">20%</output></label>
+          <input type="range" id="rR" min="0" max="40" value="20" aria-label="margin">
+        </div>
+      </div>
+      <div class="calc-card rv">
+        <span class="lbl" data-i18n="calc.lbl">매달 테이블 위에 두고 오는 돈</span>
+        <div class="calc-big num">$<span id="big">900</span><small id="permo"> /월</small></div>
+        <span style="font-size:14px" data-i18n="calc.desc">사용량 증빙만 있으면 청구할 수 있는 운영 마진입니다.</span>
+        <div class="calc-rows num">
+          <div><span data-i18n="calc.subl">Orbiq 구독료 (계정당 $19)</span><span id="sub">− $285</span></div>
+          <div class="net"><span data-i18n="calc.netl">순증 효과</span><span id="net">+ $615</span></div>
+        </div>
+        <a class="btn btn-lg" href="#final" style="margin-top:22px;text-align:center" data-track="cta_click" data-loc="calc" data-i18n="calc.cta">이 마진, 회수 시작하기</a>
+        <p class="calc-note" data-i18n="calc.note">* 가정치 예시입니다. 파일럿에서 귀사 실측 데이터로 검증합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="soft-band">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="how.eyebrow">How it works</div>
+    <h2 class="sec-title rv" data-i18n="how.title">API 주소 한 줄 교체 — 계량기, 차단기, 고지서가 붙습니다</h2>
+    <div class="how rv">
+      <div class="how-card"><b data-i18n="how.c1t">기록 (계량기)</b><span data-i18n="how.c1d">모든 AI 호출을 클라이언트·워크플로우·결과 단위로 자동 기록. 비용의 주인이 실시간으로 보입니다.</span></div>
+      <span class="how-arrow" aria-hidden="true">→</span>
+      <div class="how-card"><b data-i18n="how.c2t">통제 (차단기)</b><span data-i18n="how.c2d">클라이언트별 예산 캡 — 80%에 알림, 초과 시 미리 정한 정책대로. 폭주는 월말이 아니라 몇 분 안에 잡힙니다.</span></div>
+      <span class="how-arrow" aria-hidden="true">→</span>
+      <div class="how-card hot"><b data-i18n="how.c3t">정산 (고지서)</b><span data-i18n="how.c3d">사용량 증빙이 붙은 인보이스를 귀사 브랜드로 자동 발행. 마진율을 설정하면 나머지는 Orbiq이 합니다.</span></div>
+    </div>
+    <div class="how-note rv"><b data-i18n="how.notet">소스 불문 원장</b> <span data-i18n="how.noted">— 게이트웨이(주소 1줄 교체) 외에도 프로바이더 청구 CSV, 벤더 청구 API로 수집합니다. 코드 수정·SDK 설치는 없습니다.</span></div>
+  </div>
+</section>
+
+<!-- ============ PRODUCT ============ -->
+<section id="product">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="prod.eyebrow">Product</div>
+    <h2 class="sec-title rv" data-i18n="prod.title">월말이 5분이 되는 화면들</h2>
+    <div class="tabs rv" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-pane="p1" data-i18n="prod.tab1">비용 귀속</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="p2" data-i18n="prod.tab2">인보이스</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="p3" data-i18n="prod.tab3">예산 캡</button>
+    </div>
+
+    <div class="pane on" id="p1">
+      <div class="shot">
+        <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="shot-url">app.orbiq.kr / attribution</span></div>
+        <div class="app">
+          <div class="side">
+            <div class="brand">Orbiq</div>
+            <div class="side-item on"><span data-i18n="prod.all">전체 보기</span><span class="num">$4,218</span></div>
+            <div class="side-item"><span>Acme Corp</span><span class="num">$312</span></div>
+            <div class="side-item"><span>Bloom D2C</span><span class="num">$188</span></div>
+            <div class="side-item"><span>Northlake</span><span class="num">$451</span></div>
+          </div>
+          <div class="main">
+            <div class="kpis">
+              <div class="kpi"><span data-i18n="app.kpi1">이번 달 총 지출</span><b class="num">$4,218.60</b></div>
+              <div class="kpi"><span data-i18n="app.kpi2">전월 대비</span><b class="num">+18.2%</b></div>
+              <div class="kpi hot"><span data-i18n="app.kpi3">회수 예정 마진</span><b class="num">$843.72</b></div>
+              <div class="kpi"><span data-i18n="app.kpi4">활성 워크플로우</span><b class="num">37</b></div>
+            </div>
+            <table class="tbl">
+              <tr><th data-i18n="app.th_client">클라이언트</th><th data-i18n="app.th_wf">워크플로우</th><th data-i18n="app.th_calls">호출</th><th data-i18n="app.th_cost">실비</th><th data-i18n="app.th_margin">마진</th><th data-i18n="app.th_bill">청구 예정</th><th data-i18n="app.th_src">소스</th></tr>
+              <tr><td>Acme Corp</td><td data-i18n="app.wf1">CS 챗봇</td><td class="num">12,400</td><td class="num">$212.40</td><td class="num">20%</td><td class="num"><b>$254.88</b></td><td><span class="badge">Gateway</span></td></tr>
+              <tr><td>Bloom D2C</td><td data-i18n="app.wf4">리뷰 분석</td><td class="num">5,220</td><td class="num">$118.75</td><td class="num">20%</td><td class="num"><b>$142.50</b></td><td><span class="badge">Gateway</span></td></tr>
+              <tr><td>Northlake</td><td data-i18n="app.wf5">CS 자동응답</td><td class="num">—</td><td class="num">$310.00</td><td class="num">15%</td><td class="num"><b>$356.50</b></td><td><span class="badge o">Vendor API</span></td></tr>
+              <tr><td>Verde Foods</td><td data-i18n="app.wf3">메일 요약</td><td class="num">1,940</td><td class="num">$35.90</td><td class="num">20%</td><td class="num"><b>$43.08</b></td><td><span class="badge">CSV</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="p2">
+      <div class="shot">
+        <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="shot-url">app.orbiq.kr / invoices / acme-2026-06</span></div>
+        <div class="app">
+          <div class="side">
+            <div class="brand">Orbiq</div>
+            <div class="side-item on"><span>Acme Corp</span><span data-i18n="prod.jun">6월</span></div>
+            <div class="side-item"><span>Bloom D2C</span><span data-i18n="prod.pending">대기</span></div>
+            <div class="side-item"><span>Northlake</span><span data-i18n="prod.sent">발행됨</span></div>
+          </div>
+          <div class="main">
+            <div class="inv">
+              <div class="inv-paper">
+                <div class="inv-logo" data-i18n="prod.yourlogo">귀사 로고</div>
+                <h4>INVOICE — Acme Corp · 2026.06</h4>
+                <div class="inv-line" style="margin-top:8px"><span data-i18n="app.wf1">CS 챗봇</span><span class="num">$212.40</span></div>
+                <div class="inv-line"><span data-i18n="app.wf2">리드 분류</span><span class="num">$64.10</span></div>
+                <div class="inv-line"><span data-i18n="app.wf3">메일 요약</span><span class="num">$35.90</span></div>
+                <div class="inv-line fee"><span data-i18n="prod.fee">운영 수수료 (20%)</span><span class="num">$62.48</span></div>
+                <div class="inv-line total"><span data-i18n="prod.total">합계</span><span class="num">$374.88</span></div>
+              </div>
+              <div class="inv-ctrl">
+                <label data-i18n="prod.marginrate">마진율</label><div class="field num">20 %</div>
+                <label data-i18n="prod.attach">사용량 명세 첨부</label><div class="field" data-i18n="prod.attachon">켜짐 — 워크플로우별 호출 내역</div>
+                <label data-i18n="prod.paylink">결제 링크</label><div class="field">Stripe · <span data-i18n="prod.on">켜짐</span></div>
+                <button class="send" data-i18n="prod.sendbtn">인보이스 발행</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="p3">
+      <div class="shot">
+        <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="shot-url">app.orbiq.kr / budgets</span></div>
+        <div class="app">
+          <div class="side">
+            <div class="brand">Orbiq</div>
+            <div class="side-item on"><span data-i18n="prod.budgets">예산 캡</span><span></span></div>
+            <div class="side-item"><span data-i18n="prod.rules">알림 규칙</span><span></span></div>
+          </div>
+          <div class="main">
+            <table class="tbl" style="border:none;background:none"><tr><th style="background:none" data-i18n="app.th_client">클라이언트</th><th style="background:none" data-i18n="prod.spent">이번 달 예산 소진</th><th style="background:none" data-i18n="prod.policy">정책</th></tr></table>
+            <div class="gauge-row"><span style="color:var(--ink);font-weight:600">Acme Corp</span><div class="gauge g-ok"><i style="width:52%"></i></div><span class="gauge-pct num">52% · $312/$600 <span class="badge" data-i18n="prod.alertonly">알림만</span></span></div>
+            <div class="gauge-row"><span style="color:var(--ink);font-weight:600">Northlake</span><div class="gauge g-warn"><i style="width:86%"></i></div><span class="gauge-pct num">86% · <span data-i18n="prod.alerted">알림 발송됨</span> <span class="badge" data-i18n="prod.approve">상향 승인</span></span></div>
+            <div class="gauge-row"><span style="color:var(--ink);font-weight:600">Bloom D2C</span><div class="gauge g-over"><i style="width:100%"></i></div><span class="gauge-pct num">100% · <span data-i18n="prod.blocked">차단됨</span> <span class="badge o" data-i18n="prod.hardcap">하드 캡</span></span></div>
+            <p style="font-size:10.5px;color:var(--body-mid);margin-top:12px" data-i18n="prod.timeline">06.15 14:02 — Northlake 80% 도달 · Slack 알림 발송  |  06.16 09:11 — Bloom D2C 폭주 감지(분당 214건) · 자동 차단</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="soft-band" id="pricing">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="price.eyebrow">Pricing</div>
+    <h2 class="sec-title rv" data-i18n="price.title">클라이언트가 늘어난 만큼만 내세요</h2>
+    <div class="plans">
+      <div class="plan rv">
+        <h3>Starter</h3>
+        <div class="price" data-i18n="price.free">무료</div>
+        <div class="per" data-i18n="price.starter_per">계정 3개까지</div>
+        <ul><li data-i18n="price.s1">클라이언트별 비용 귀속 대시보드</li><li data-i18n="price.s2">소스 불문 수집 (Gateway·CSV)</li><li data-i18n="price.s3">7일 사용량 리포트</li></ul>
+        <a class="btn ghost" href="#final" data-track="cta_click" data-loc="pricing" data-i18n="price.cta_free">무료로 시작</a>
+      </div>
+      <div class="plan hot rv">
+        <span class="pop">Most popular</span>
+        <h3>Agency</h3>
+        <div class="price num">$19</div>
+        <div class="per" data-i18n="price.per">관리 클라이언트 계정당 / 월</div>
+        <ul><li data-i18n="price.a1">예산 캡 · 알림 · 자동 차단</li><li data-i18n="price.a2">화이트라벨 인보이스 + 마진 설정</li><li data-i18n="price.a3">결제 링크 · 사용량 증빙 첨부</li><li data-i18n="price.a4">정책 모드 (Strict 기본)</li></ul>
+        <a class="btn" href="#final" data-track="cta_click" data-loc="pricing" data-i18n="price.cta_pilot">파일럿 신청</a>
+      </div>
+      <div class="plan rv">
+        <h3>Agency Plus</h3>
+        <div class="price num">$29</div>
+        <div class="per" data-i18n="price.per">관리 클라이언트 계정당 / 월</div>
+        <ul><li data-i18n="price.pp1">K-PII 마스킹 팩</li><li data-i18n="price.pp2">감사 로그 · 클라이언트 셀프 조회 포털</li><li data-i18n="price.pp3">우선 지원</li></ul>
+        <a class="btn ghost" href="#final" data-track="cta_click" data-loc="pricing" data-i18n="price.cta_pilot">파일럿 신청</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRUST ============ -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="trust.eyebrow">Trust</div>
+    <h2 class="sec-title rv" data-i18n="trust.title">돈을 다루는 서비스답게 설계했습니다</h2>
+    <div class="trust">
+      <div class="rv"><b data-i18n="trust.t1t">키는 귀사 소유 그대로</b><span data-i18n="trust.t1d">BYO-Key 구조입니다. API 키를 넘겨받지 않고, 프록시 키를 분리해 위탁을 최소화합니다.</span></div>
+      <div class="rv"><b data-i18n="trust.t2t">프롬프트 무저장 옵션</b><span data-i18n="trust.t2d">비용 메타데이터만 기록하고 프롬프트 본문은 저장하지 않는 모드를 기본 제공합니다.</span></div>
+      <div class="rv"><b data-i18n="trust.t3t">투명 명세가 기본값</b><span data-i18n="trust.t3d">모든 청구액에는 클라이언트가 확인할 수 있는 사용량 증빙이 붙습니다. 신뢰가 곧 제품입니다.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="soft-band" id="faq" style="padding-top:70px">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="faq.eyebrow">FAQ</div>
+    <h2 class="sec-title rv" data-i18n="faq.title">자주 묻는 질문</h2>
+    <div class="faq rv">
+      <div class="q"><button aria-expanded="false" data-i18n="faq.q1">클라이언트에게 마진을 얹어서 청구해도 되나요?</button>
+        <div class="a"><p data-i18n="faq.a1">네. 계약서에 사전 합의된 운영 수수료는 키 관리·모니터링·장애 대응이라는 실제 서비스의 정당한 대가입니다 — 광고 대행 수수료, MSP의 클라우드 재판매와 같은 구조입니다. Orbiq은 마진율 표준 계약 조항 템플릿을 함께 제공합니다.</p></div></div>
+      <div class="q"><button aria-expanded="false" data-i18n="faq.q2">OpenAI 등 벤더 약관 위반은 아닌가요?</button>
+        <div class="a"><p data-i18n="faq.a2">Orbiq의 구조는 API 접근권의 '재판매'가 아니라, 에이전시가 자기 키로 운영하는 관리 서비스의 대가 청구입니다. 주요 벤더 약관을 정기 검토하며, 투명 명세 기본값이 이 구분을 뒷받침합니다.</p></div></div>
+      <div class="q"><button aria-expanded="false" data-i18n="faq.q3">API 키를 Orbiq에 넘겨야 하나요?</button>
+        <div class="a"><p data-i18n="faq.a3">아니요. BYO-Key 구조로 키 소유권은 귀사에 있고, 프록시 키를 분리 발급해 위탁 범위를 최소화합니다.</p></div></div>
+      <div class="q"><button aria-expanded="false" data-i18n="faq.q4">게이트웨이를 못 태우는 지출은 어떻게 잡나요?</button>
+        <div class="a"><p data-i18n="faq.a4">원장은 소스를 가리지 않습니다. 프로바이더 청구 내보내기(CSV) 업로드와 결과당 과금 벤더의 청구 API 수취를 지원해, API 키가 없는 지출도 클라이언트별로 귀속됩니다.</p></div></div>
+      <div class="q"><button aria-expanded="false" data-i18n="faq.q5">프롬프트 내용을 저장하나요?</button>
+        <div class="a"><p data-i18n="faq.a5">무저장 옵션을 기본 제공합니다. 비용 계산에 필요한 토큰 수·모델·태그 같은 메타데이터만 기록하고 본문은 저장하지 않습니다.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL ============ -->
+<section class="dark final" id="final">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="final.eyebrow">Start</div>
+    <h2 class="rv" id="finalh"></h2>
+    <p class="rv" data-i18n="final.p">7일 파일럿 — 귀사의 실측 데이터로 클라이언트별 청구액과 회수 가능한 마진을 리포트로 보여드립니다. 파일럿 정원은 월 10곳입니다.</p>
+    <form class="lead-form rv" data-loc="final">
+      <input type="email" required data-i18n-ph="form.email" aria-label="email">
+      <select required aria-label="clients">
+        <option value="" disabled selected data-i18n="form.clients">관리 클라이언트 수</option>
+        <option>1–4</option><option>5–14</option><option>15–50</option><option>50+</option>
+      </select>
+      <button class="btn btn-lg" type="submit" data-i18n="form.submit">무료 파일럿 시작</button>
+    </form>
+    <div class="form-done" data-i18n="form.done">신청이 접수됐습니다. 24시간 안에 파일럿 안내를 보내드릴게요.</div>
+    <p class="micro" style="color:var(--body-mid)" data-i18n="final.micro">신용카드 불필요 · 파일럿 리포트는 무료입니다</p>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <span><b style="color:var(--primary)">Orbiq</b> — <span data-i18n="foot.tag">흘러가는 토큰이 아니라, 흘러가는 돈을 다룹니다.</span></span>
+    <span>contact@orbiq.kr · <span data-i18n="foot.privacy">개인정보처리방침</span></span>
+  </div>
+</footer>
+
+<!-- A/B dev toggle -->
+<div class="ab" role="group" aria-label="headline A/B">
+  <span data-i18n="ab.label">헤드라인</span>
+  <button id="vA" data-i18n="ab.a">A</button>
+  <button id="vB" class="on" data-i18n="ab.b">B</button>
+</div>
+
+<script>
+/* ============ i18n dictionary ============ */
+const I18N = {
+  ko:{
+    "nav.calc":"마진 계산기","nav.product":"제품","nav.pricing":"가격","nav.faq":"FAQ","nav.cta":"무료 파일럿 시작",
+    "hero.eyebrow":"자동화 에이전시를 위한 AI FinOps",
+    "hero.micro":"신용카드 불필요 · 5분 세팅 · API 키는 귀사 소유 그대로",
+    "form.email":"업무용 이메일","form.clients":"관리 클라이언트 수","form.submit":"무료 파일럿 시작",
+    "form.done":"신청이 접수됐습니다. 24시간 안에 파일럿 안내를 보내드릴게요.",
+    "app.more":"+ 11곳","app.kpi1":"이번 달 총 지출","app.kpi2":"전월 대비","app.kpi3":"회수 예정 마진","app.kpi4":"활성 워크플로우",
+    "app.th_wf":"워크플로우","app.th_calls":"호출","app.th_cost":"실비","app.th_bill":"청구 예정","app.th_7d":"7일","app.th_src":"소스","app.th_client":"클라이언트","app.th_margin":"마진",
+    "app.wf1":"CS 챗봇","app.wf2":"리드 분류","app.wf3":"메일 요약","app.wf4":"리뷰 분석","app.wf5":"CS 자동응답",
+    "prob.eyebrow":"Problem","prob.title":"에이전시의 월말은 아직 스프레드시트로 돌아갑니다",
+    "prob.p1t":"귀속 불가","prob.p1d":"프로바이더 청구서는 '키 단위' 합계뿐. 어떤 클라이언트가 얼마 썼는지 몰라 매달 수작업으로 추정합니다.",
+    "prob.p2t":"마진 포기","prob.p2d":"증빙이 없어 청구하면 분쟁, 분쟁이 싫으면 실비만. 받아야 할 운영 수수료가 조용히 증발합니다.",
+    "prob.p3t":"예산 폭주","prob.p3d":"무한 루프 자동화는 월말 청구서로 발견되고, 키 주인인 에이전시가 초과분을 먼저 뒤집어씁니다.",
+    "prob.sum":"이건 '불편'이 아니라 돈입니다 — 클라이언트 15곳 × 월 $300 × 마진 20%만 잡아도, <em>매달 $900</em>을 근거가 없어서 포기하는 셈이니까요.",
+    "calc.eyebrow":"Margin calculator","calc.title":"귀사가 매달 놓치는 마진, 직접 계산해 보세요",
+    "calc.s1":"관리 클라이언트 수","calc.s2":"클라이언트당 월 AI 비용","calc.s3":"운영 마진율",
+    "calc.lbl":"매달 테이블 위에 두고 오는 돈","calc.desc":"사용량 증빙만 있으면 청구할 수 있는 운영 마진입니다.",
+    "calc.subl":"Orbiq 구독료 (계정당 $19)","calc.netl":"순증 효과","calc.cta":"이 마진, 회수 시작하기",
+    "calc.note":"* 가정치 예시입니다. 파일럿에서 귀사 실측 데이터로 검증합니다.","calc.permo":" /월",
+    "how.eyebrow":"How it works","how.title":"API 주소 한 줄 교체 — 계량기, 차단기, 고지서가 붙습니다",
+    "how.c1t":"기록 (계량기)","how.c1d":"모든 AI 호출을 클라이언트·워크플로우·결과 단위로 자동 기록. 비용의 주인이 실시간으로 보입니다.",
+    "how.c2t":"통제 (차단기)","how.c2d":"클라이언트별 예산 캡 — 80%에 알림, 초과 시 미리 정한 정책대로. 폭주는 월말이 아니라 몇 분 안에 잡힙니다.",
+    "how.c3t":"정산 (고지서)","how.c3d":"사용량 증빙이 붙은 인보이스를 귀사 브랜드로 자동 발행. 마진율을 설정하면 나머지는 Orbiq이 합니다.",
+    "how.notet":"소스 불문 원장","how.noted":" — 게이트웨이(주소 1줄 교체) 외에도 프로바이더 청구 CSV, 벤더 청구 API로 수집합니다. 코드 수정·SDK 설치는 없습니다.",
+    "prod.eyebrow":"Product","prod.title":"월말이 5분이 되는 화면들","prod.tab1":"비용 귀속","prod.tab2":"인보이스","prod.tab3":"예산 캡",
+    "prod.all":"전체 보기","prod.jun":"6월","prod.pending":"대기","prod.sent":"발행됨","prod.yourlogo":"귀사 로고",
+    "prod.fee":"운영 수수료 (20%)","prod.total":"합계","prod.marginrate":"마진율","prod.attach":"사용량 명세 첨부","prod.attachon":"켜짐 — 워크플로우별 호출 내역",
+    "prod.paylink":"결제 링크","prod.on":"켜짐","prod.sendbtn":"인보이스 발행",
+    "prod.budgets":"예산 캡","prod.rules":"알림 규칙","prod.spent":"이번 달 예산 소진","prod.policy":"정책",
+    "prod.alertonly":"알림만","prod.alerted":"알림 발송됨","prod.approve":"상향 승인","prod.blocked":"차단됨","prod.hardcap":"하드 캡",
+    "prod.timeline":"06.15 14:02 — Northlake 80% 도달 · Slack 알림 발송  |  06.16 09:11 — Bloom D2C 폭주 감지(분당 214건) · 자동 차단",
+    "price.eyebrow":"Pricing","price.title":"클라이언트가 늘어난 만큼만 내세요","price.free":"무료","price.starter_per":"계정 3개까지",
+    "price.s1":"클라이언트별 비용 귀속 대시보드","price.s2":"소스 불문 수집 (Gateway·CSV)","price.s3":"7일 사용량 리포트",
+    "price.per":"관리 클라이언트 계정당 / 월","price.a1":"예산 캡 · 알림 · 자동 차단","price.a2":"화이트라벨 인보이스 + 마진 설정","price.a3":"결제 링크 · 사용량 증빙 첨부","price.a4":"정책 모드 (Strict 기본)",
+    "price.pp1":"K-PII 마스킹 팩","price.pp2":"감사 로그 · 클라이언트 셀프 조회 포털","price.pp3":"우선 지원","price.cta_free":"무료로 시작","price.cta_pilot":"파일럿 신청",
+    "trust.eyebrow":"Trust","trust.title":"돈을 다루는 서비스답게 설계했습니다",
+    "trust.t1t":"키는 귀사 소유 그대로","trust.t1d":"BYO-Key 구조입니다. API 키를 넘겨받지 않고, 프록시 키를 분리해 위탁을 최소화합니다.",
+    "trust.t2t":"프롬프트 무저장 옵션","trust.t2d":"비용 메타데이터만 기록하고 프롬프트 본문은 저장하지 않는 모드를 기본 제공합니다.",
+    "trust.t3t":"투명 명세가 기본값","trust.t3d":"모든 청구액에는 클라이언트가 확인할 수 있는 사용량 증빙이 붙습니다. 신뢰가 곧 제품입니다.",
+    "faq.eyebrow":"FAQ","faq.title":"자주 묻는 질문",
+    "faq.q1":"클라이언트에게 마진을 얹어서 청구해도 되나요?","faq.a1":"네. 계약서에 사전 합의된 운영 수수료는 키 관리·모니터링·장애 대응이라는 실제 서비스의 정당한 대가입니다 — 광고 대행 수수료, MSP의 클라우드 재판매와 같은 구조입니다. Orbiq은 마진율 표준 계약 조항 템플릿을 함께 제공합니다.",
+    "faq.q2":"OpenAI 등 벤더 약관 위반은 아닌가요?","faq.a2":"Orbiq의 구조는 API 접근권의 '재판매'가 아니라, 에이전시가 자기 키로 운영하는 관리 서비스의 대가 청구입니다. 주요 벤더 약관을 정기 검토하며, 투명 명세 기본값이 이 구분을 뒷받침합니다.",
+    "faq.q3":"API 키를 Orbiq에 넘겨야 하나요?","faq.a3":"아니요. BYO-Key 구조로 키 소유권은 귀사에 있고, 프록시 키를 분리 발급해 위탁 범위를 최소화합니다.",
+    "faq.q4":"게이트웨이를 못 태우는 지출은 어떻게 잡나요?","faq.a4":"원장은 소스를 가리지 않습니다. 프로바이더 청구 내보내기(CSV) 업로드와 결과당 과금 벤더의 청구 API 수취를 지원해, API 키가 없는 지출도 클라이언트별로 귀속됩니다.",
+    "faq.q5":"프롬프트 내용을 저장하나요?","faq.a5":"무저장 옵션을 기본 제공합니다. 비용 계산에 필요한 토큰 수·모델·태그 같은 메타데이터만 기록하고 본문은 저장하지 않습니다.",
+    "final.eyebrow":"Start","final.p":"7일 파일럿 — 귀사의 실측 데이터로 클라이언트별 청구액과 회수 가능한 마진을 리포트로 보여드립니다. 파일럿 정원은 월 10곳입니다.",
+    "final.micro":"신용카드 불필요 · 파일럿 리포트는 무료입니다",
+    "foot.tag":"흘러가는 토큰이 아니라, 흘러가는 돈을 다룹니다.","foot.privacy":"개인정보처리방침",
+    "ab.label":"헤드라인","ab.a":"A 정산","ab.b":"B 마진",
+    "hlA":"클라이언트 AI 정산, 이제 <em>자동으로</em>.","hlsubA":"모든 AI 호출을 클라이언트별로 계측하고, 예산을 통제하고, 화이트라벨 인보이스까지 — 하나의 원장에서.",
+    "hlB":"포기하던 AI 마진, 이제 <em>회수</em>하세요.","hlsubB":"사용량 증빙이 붙은 인보이스로, 그동안 근거가 없어 못 받던 운영 수수료를 청구하세요.",
+    "finalh":"놓치던 마진, <em>첫 달</em>에 회수해 보세요"
+  },
+  en:{
+    "nav.calc":"Calculator","nav.product":"Product","nav.pricing":"Pricing","nav.faq":"FAQ","nav.cta":"Start free pilot",
+    "hero.eyebrow":"AI FinOps for automation agencies",
+    "hero.micro":"No credit card · 5-min setup · Your API keys stay yours",
+    "form.email":"Work email","form.clients":"Clients you manage","form.submit":"Start free pilot",
+    "form.done":"You're in. We'll email your pilot details within 24 hours.",
+    "app.more":"+ 11 more","app.kpi1":"Spend this month","app.kpi2":"vs last month","app.kpi3":"Margin to recover","app.kpi4":"Active workflows",
+    "app.th_wf":"Workflow","app.th_calls":"Calls","app.th_cost":"Cost","app.th_bill":"To bill","app.th_7d":"7d","app.th_src":"Source","app.th_client":"Client","app.th_margin":"Margin",
+    "app.wf1":"CS chatbot","app.wf2":"Lead scoring","app.wf3":"Email summary","app.wf4":"Review analysis","app.wf5":"CS auto-reply",
+    "prob.eyebrow":"Problem","prob.title":"Agency month-end still runs on spreadsheets",
+    "prob.p1t":"No attribution","prob.p1d":"Provider invoices only show a per-key total. You can't tell who spent what, so every month is manual guesswork.",
+    "prob.p2t":"Lost margin","prob.p2d":"No proof means billing disputes — or you eat the cost. The management fee you're owed quietly evaporates.",
+    "prob.p3t":"Budget blowout","prob.p3d":"Runaway automations surface only on the month-end invoice, and the agency who owns the key pays the overage first.",
+    "prob.sum":"This isn't a nuisance — it's money. 15 clients × $300/mo × 20% margin means <em>$900 every month</em> left on the table for lack of proof.",
+    "calc.eyebrow":"Margin calculator","calc.title":"See the margin you leave on the table each month",
+    "calc.s1":"Clients you manage","calc.s2":"AI spend per client / mo","calc.s3":"Management margin",
+    "calc.lbl":"Left on the table each month","calc.desc":"The management fee you could bill — the moment you have usage proof.",
+    "calc.subl":"Orbiq subscription ($19/account)","calc.netl":"Net gain","calc.cta":"Start recovering this margin",
+    "calc.note":"* Illustrative assumptions. Validated with your real data during the pilot.","calc.permo":" /mo",
+    "how.eyebrow":"How it works","how.title":"Swap one API URL — meter, breaker, and invoice attach",
+    "how.c1t":"Meter","how.c1d":"Every AI call is logged by client, workflow, and outcome. The owner of each cost is visible in real time.",
+    "how.c2t":"Breaker","how.c2d":"Per-client budget caps — alert at 80%, act on overage by your policy. Blowouts get caught in minutes, not at month-end.",
+    "how.c3t":"Invoice","how.c3d":"Usage-backed invoices go out under your brand. Set the margin; Orbiq does the rest.",
+    "how.notet":"Source-agnostic ledger","how.noted":" — beyond the gateway (one-line URL swap), it ingests provider billing CSV and vendor billing APIs. No code changes, no SDK.",
+    "prod.eyebrow":"Product","prod.title":"Screens that turn month-end into five minutes","prod.tab1":"Attribution","prod.tab2":"Invoice","prod.tab3":"Budget caps",
+    "prod.all":"All clients","prod.jun":"Jun","prod.pending":"Pending","prod.sent":"Sent","prod.yourlogo":"Your logo",
+    "prod.fee":"Management fee (20%)","prod.total":"Total","prod.marginrate":"Margin rate","prod.attach":"Attach usage detail","prod.attachon":"On — per-workflow call log",
+    "prod.paylink":"Payment link","prod.on":"On","prod.sendbtn":"Send invoice",
+    "prod.budgets":"Budget caps","prod.rules":"Alert rules","prod.spent":"Budget used this month","prod.policy":"Policy",
+    "prod.alertonly":"Alert only","prod.alerted":"Alert sent","prod.approve":"Approve raise","prod.blocked":"Blocked","prod.hardcap":"Hard cap",
+    "prod.timeline":"Jun 15 14:02 — Northlake hit 80% · Slack alert sent   |   Jun 16 09:11 — Bloom D2C spike detected (214/min) · auto-blocked",
+    "price.eyebrow":"Pricing","price.title":"Pay only as your client count grows","price.free":"Free","price.starter_per":"Up to 3 accounts",
+    "price.s1":"Per-client cost attribution dashboard","price.s2":"Source-agnostic ingest (Gateway·CSV)","price.s3":"7-day usage report",
+    "price.per":"per managed client account / mo","price.a1":"Budget caps · alerts · auto-block","price.a2":"White-label invoices + margin","price.a3":"Payment links · usage proof attached","price.a4":"Policy modes (Strict by default)",
+    "price.pp1":"K-PII masking pack","price.pp2":"Audit log · client self-serve portal","price.pp3":"Priority support","price.cta_free":"Start free","price.cta_pilot":"Apply for pilot",
+    "trust.eyebrow":"Trust","trust.title":"Built like software that handles money",
+    "trust.t1t":"Your keys stay yours","trust.t1d":"BYO-Key by design. We never take custody of your API keys and separate proxy keys to minimize exposure.",
+    "trust.t2t":"No-log prompt option","trust.t2d":"A default mode records only cost metadata and never stores prompt bodies.",
+    "trust.t3t":"Transparent by default","trust.t3d":"Every charge carries usage proof your client can verify. Trust is the product.",
+    "faq.eyebrow":"FAQ","faq.title":"Frequently asked questions",
+    "faq.q1":"Can I bill clients with a margin on top?","faq.a1":"Yes. A pre-agreed management fee is fair pay for real service — key management, monitoring, incident response — the same structure as ad-agency fees or MSP cloud resale. Orbiq ships a standard margin clause template.",
+    "faq.q2":"Does this violate OpenAI's terms?","faq.a2":"Orbiq's model isn't reselling API access; it's charging for a managed service the agency runs on its own keys. We review major vendor terms regularly, and transparent line items support that distinction.",
+    "faq.q3":"Do I hand my API keys to Orbiq?","faq.a3":"No. With BYO-Key, key ownership stays with you, and separately issued proxy keys keep the custody scope minimal.",
+    "faq.q4":"What about spend the gateway can't see?","faq.a4":"The ledger is source-agnostic. Provider billing exports (CSV) and outcome-priced vendor billing APIs are ingested too, so key-less spend is still attributed per client.",
+    "faq.q5":"Do you store prompt content?","faq.a5":"A no-log option is default. Only metadata needed for cost — token counts, model, tags — is recorded; bodies are not stored.",
+    "final.eyebrow":"Start","final.p":"A 7-day pilot — we report your per-client billing and recoverable margin from your real data. Pilot seats are capped at 10 per month.",
+    "final.micro":"No credit card · the pilot report is free",
+    "foot.tag":"We handle the money that flows, not the tokens.","foot.privacy":"Privacy policy",
+    "ab.label":"Headline","ab.a":"A Billing","ab.b":"B Margin",
+    "hlA":"Client AI billing, on <em>autopilot</em>.","hlsubA":"Meter every AI call by client, cap budgets, and send white-label invoices — from one ledger.",
+    "hlB":"Stop leaving your AI <em>margin</em> on the table.","hlsubB":"Usage-backed invoices let you finally charge the management fee you've been eating.",
+    "finalh":"Recover your margin <em>in month one</em>"
+  },
+  ja:{
+    "nav.calc":"マージン試算","nav.product":"製品","nav.pricing":"料金","nav.faq":"FAQ","nav.cta":"無料パイロットを開始",
+    "hero.eyebrow":"自動化エージェンシーのためのAI FinOps",
+    "hero.micro":"クレジットカード不要 · 5分で設定 · APIキーは貴社所有のまま",
+    "form.email":"業務用メール","form.clients":"管理クライアント数","form.submit":"無料パイロットを開始",
+    "form.done":"お申し込みを受け付けました。24時間以内にパイロットのご案内をお送りします。",
+    "app.more":"+ 他11社","app.kpi1":"今月の総支出","app.kpi2":"前月比","app.kpi3":"回収予定マージン","app.kpi4":"稼働ワークフロー",
+    "app.th_wf":"ワークフロー","app.th_calls":"呼び出し","app.th_cost":"実費","app.th_bill":"請求予定","app.th_7d":"7日","app.th_src":"ソース","app.th_client":"クライアント","app.th_margin":"マージン",
+    "app.wf1":"CSチャットボット","app.wf2":"リード分類","app.wf3":"メール要約","app.wf4":"レビュー分析","app.wf5":"CS自動応答",
+    "prob.eyebrow":"Problem","prob.title":"エージェンシーの月末は、いまだにスプレッドシート頼み",
+    "prob.p1t":"帰属不能","prob.p1d":"プロバイダーの請求書は「キー単位」の合計のみ。どのクライアントがいくら使ったか分からず、毎月手作業で推定します。",
+    "prob.p2t":"マージンの放棄","prob.p2d":"証憑がないため請求すれば紛争、避ければ実費のみ。受け取るべき運用手数料が静かに消えていきます。",
+    "prob.p3t":"予算の暴走","prob.p3d":"暴走した自動化は月末の請求書で発覚し、キー所有者であるエージェンシーが超過分を先に負担します。",
+    "prob.sum":"これは「不便」ではなく、お金の話です — クライアント15社 × 月$300 × マージン20%でも、証憑がないだけで<em>毎月$900</em>を放棄していることになります。",
+    "calc.eyebrow":"Margin calculator","calc.title":"毎月取りこぼしているマージンを、ご自身で試算",
+    "calc.s1":"管理クライアント数","calc.s2":"クライアント当たり月間AI費用","calc.s3":"運用マージン率",
+    "calc.lbl":"毎月テーブルに置いてくるお金","calc.desc":"利用証憑さえあれば請求できる運用マージンです。",
+    "calc.subl":"Orbiq利用料（アカウント当たり$19）","calc.netl":"純増効果","calc.cta":"このマージンを回収する",
+    "calc.note":"※ 仮定値の例です。パイロットで貴社の実データにより検証します。","calc.permo":" /月",
+    "how.eyebrow":"How it works","how.title":"APIアドレスを1行差し替え — メーター・ブレーカー・請求書が付く",
+    "how.c1t":"記録（メーター）","how.c1d":"すべてのAI呼び出しをクライアント・ワークフロー・成果単位で自動記録。費用の主がリアルタイムで見えます。",
+    "how.c2t":"制御（ブレーカー）","how.c2d":"クライアント別の予算上限 — 80%で通知、超過時は事前に決めた方針で。暴走は月末ではなく数分で検知。",
+    "how.c3t":"精算（請求書）","how.c3d":"利用証憑付きの請求書を貴社ブランドで自動発行。マージン率を設定すれば、あとはOrbiqが処理します。",
+    "how.notet":"ソース不問の台帳","how.noted":" — ゲートウェイ（アドレス1行差し替え）以外に、プロバイダー請求CSV・ベンダー請求APIからも収集。コード修正・SDK導入は不要です。",
+    "prod.eyebrow":"Product","prod.title":"月末が5分になる画面","prod.tab1":"費用帰属","prod.tab2":"請求書","prod.tab3":"予算上限",
+    "prod.all":"全体表示","prod.jun":"6月","prod.pending":"保留","prod.sent":"発行済み","prod.yourlogo":"貴社ロゴ",
+    "prod.fee":"運用手数料（20%）","prod.total":"合計","prod.marginrate":"マージン率","prod.attach":"利用明細を添付","prod.attachon":"オン — ワークフロー別の呼び出し履歴",
+    "prod.paylink":"決済リンク","prod.on":"オン","prod.sendbtn":"請求書を発行",
+    "prod.budgets":"予算上限","prod.rules":"通知ルール","prod.spent":"今月の予算消化","prod.policy":"方針",
+    "prod.alertonly":"通知のみ","prod.alerted":"通知送信済み","prod.approve":"増額承認","prod.blocked":"ブロック済み","prod.hardcap":"ハード上限",
+    "prod.timeline":"6/15 14:02 — Northlakeが80%到達 · Slack通知送信   |   6/16 09:11 — Bloom D2C暴走検知（214件/分）· 自動ブロック",
+    "price.eyebrow":"Pricing","price.title":"クライアントが増えた分だけお支払い","price.free":"無料","price.starter_per":"アカウント3件まで",
+    "price.s1":"クライアント別費用帰属ダッシュボード","price.s2":"ソース不問の収集（Gateway·CSV）","price.s3":"7日間の利用レポート",
+    "price.per":"管理クライアントアカウント当たり / 月","price.a1":"予算上限 · 通知 · 自動ブロック","price.a2":"ホワイトラベル請求書 + マージン設定","price.a3":"決済リンク · 利用証憑の添付","price.a4":"ポリシーモード（Strict既定）",
+    "price.pp1":"K-PIIマスキングパック","price.pp2":"監査ログ · クライアント自己照会ポータル","price.pp3":"優先サポート","price.cta_free":"無料で始める","price.cta_pilot":"パイロットに申込",
+    "trust.eyebrow":"Trust","trust.title":"お金を扱うサービスとして設計しました",
+    "trust.t1t":"キーは貴社所有のまま","trust.t1d":"BYO-Key設計です。APIキーを預からず、プロキシキーを分離して委託を最小化します。",
+    "trust.t2t":"プロンプト非保存オプション","trust.t2d":"費用メタデータのみ記録し、プロンプト本文は保存しないモードを既定で提供します。",
+    "trust.t3t":"透明な明細が既定","trust.t3d":"すべての請求額に、クライアントが確認できる利用証憑が付きます。信頼こそが製品です。",
+    "faq.eyebrow":"FAQ","faq.title":"よくあるご質問",
+    "faq.q1":"クライアントにマージンを上乗せして請求してもよいですか？","faq.a1":"はい。契約書で事前合意した運用手数料は、キー管理・監視・障害対応という実際のサービスの正当な対価です — 広告代理店手数料やMSPのクラウド再販と同じ構造です。Orbiqはマージン率の標準契約条項テンプレートも提供します。",
+    "faq.q2":"OpenAIなどのベンダー規約違反になりませんか？","faq.a2":"Orbiqの構造はAPIアクセス権の「再販」ではなく、エージェンシーが自社キーで運用する管理サービスの対価請求です。主要ベンダー規約を定期的に確認し、透明な明細が既定でこの区別を裏付けます。",
+    "faq.q3":"APIキーをOrbiqに渡す必要がありますか？","faq.a3":"いいえ。BYO-Keyによりキーの所有権は貴社にあり、プロキシキーを分離発行して委託範囲を最小化します。",
+    "faq.q4":"ゲートウェイで捕捉できない支出は？","faq.a4":"台帳はソースを問いません。プロバイダー請求のエクスポート（CSV）や成果課金ベンダーの請求API受領に対応し、キーのない支出もクライアント別に帰属します。",
+    "faq.q5":"プロンプト内容を保存しますか？","faq.a5":"非保存オプションを既定で提供します。費用計算に必要なトークン数・モデル・タグなどのメタデータのみ記録し、本文は保存しません。",
+    "final.eyebrow":"Start","final.p":"7日間のパイロット — 貴社の実データからクライアント別の請求額と回収可能なマージンをレポートでお見せします。パイロット枠は月10社限定です。",
+    "final.micro":"クレジットカード不要 · パイロットレポートは無料です",
+    "foot.tag":"流れるトークンではなく、流れるお金を扱います。","foot.privacy":"プライバシーポリシー",
+    "ab.label":"見出し","ab.a":"A 精算","ab.b":"B マージン",
+    "hlA":"クライアントAI精算を、<em>自動</em>で。","hlsubA":"すべてのAI呼び出しをクライアント別に計測し、予算を制御し、ホワイトラベル請求書まで — 一つの台帳で。",
+    "hlB":"放棄していたAI<em>マージン</em>を、回収へ。","hlsubB":"利用証憑付きの請求書で、これまで根拠がなく取れなかった運用手数料を請求できます。",
+    "finalh":"取りこぼしたマージンを、<em>初月</em>で回収"
+  }
+};
+
+/* ============ i18n engine ============ */
+const LANGS=['ko','en','ja'];
+let lang='ko', variant=Math.random()<.5?'A':'B';
+window.__events=[];
+function track(n,p={}){const e={name:n,lang,variant,t:Date.now(),...p};window.__events.push(e);console.log('[track]',e);}
+
+function detectLang(){
+  try{ const saved=localStorage.getItem('orbiq_lang'); if(saved&&LANGS.includes(saved)) return {lang:saved,auto:false}; }catch(e){}
+  const nav=(navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase();
+  if(nav.startsWith('ko')) return {lang:'ko',auto:true};
+  if(nav.startsWith('ja')) return {lang:'ja',auto:true};
+  return {lang:'en',auto:true}; // 그 외 외국어는 영어
+}
+function applyLang(l){
+  lang=l; const d=I18N[l];
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(d[k]!=null) el.innerHTML=d[k]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ const k=el.getAttribute('data-i18n-ph'); if(d[k]!=null) el.placeholder=d[k]; });
+  document.getElementById('permo').textContent=d['calc.permo'];
+  // nav lang buttons
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  setVariant(variant); // 헤드라인/최종 재적용
+  try{localStorage.setItem('orbiq_lang',l);}catch(e){}
+}
+function setVariant(v){
+  variant=v; const d=I18N[lang];
+  document.getElementById('hl').innerHTML=d['hl'+v];
+  document.getElementById('hlsub').innerHTML=d['hlsub'+v];
+  document.getElementById('finalh').innerHTML=d['finalh'];
+  document.getElementById('vA').classList.toggle('on',v==='A');
+  document.getElementById('vB').classList.toggle('on',v==='B');
+}
+
+/* nav lang buttons — 클릭 즉시 언어 전환 (팝업 없음) */
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{ applyLang(b.dataset.lang); track('lang_switch',{from:'nav'}); }));
+
+
+/* init: 브라우저 언어로 자동 적용 (팝업 없음). 모달은 상단 언어 버튼에서만 엶 */
+const det=detectLang();
+applyLang(det.lang);
+track('page_view');
+
+/* ============ calculator ============ */
+const rC=document.getElementById('rC'),rM=document.getElementById('rM'),rR=document.getElementById('rR');
+const oC=document.getElementById('oC'),oM=document.getElementById('oM'),oR=document.getElementById('oR');
+const big=document.getElementById('big'),subEl=document.getElementById('sub'),netEl=document.getElementById('net');
+const fmt=n=>n.toLocaleString('en-US');
+let shown=900,anim=null,calcTouched=false;
+function animateTo(t){ if(matchMedia('(prefers-reduced-motion: reduce)').matches){big.textContent=fmt(t);shown=t;return;}
+  cancelAnimationFrame(anim);const from=shown,t0=performance.now();
+  (function step(now){const p=Math.min((now-t0)/500,1),e=1-Math.pow(1-p,3);shown=Math.round(from+(t-from)*e);big.textContent=fmt(shown);if(p<1)anim=requestAnimationFrame(step);})(t0);}
+function calc(first){
+  const c=+rC.value,m=+rM.value,r=+rR.value,d=I18N[lang];
+  const cu = lang==='ja' ? c+'社' : (lang==='ko'? c+'곳' : (c+' clients'));
+  oC.textContent=cu; oM.textContent='$'+fmt(m); oR.textContent=r+'%';
+  const margin=Math.round(c*m*r/100),sub=c*19,net=margin-sub;
+  subEl.textContent='− $'+fmt(sub);
+  netEl.textContent=(net>=0?'+ $':'− $')+fmt(Math.abs(net));
+  netEl.style.color=net>=0?'var(--ink)':'var(--primary)';
+  if(first){big.textContent=fmt(margin);shown=margin;}else animateTo(margin);
+  if(!first&&!calcTouched){calcTouched=true;track('calc_interact');}
+}
+[rC,rM,rR].forEach(r=>r.addEventListener('input',()=>calc(false)));
+calc(true);
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  t.setAttribute('aria-selected','true');document.getElementById(t.dataset.pane).classList.add('on');
+  track('product_tab_view',{tab:t.dataset.pane});
+}));
+
+/* faq */
+document.querySelectorAll('.q button').forEach(b=>b.addEventListener('click',()=>{
+  const q=b.parentElement,open=q.classList.toggle('open');b.setAttribute('aria-expanded',open);
+  if(open)track('faq_open',{q:b.getAttribute('data-i18n')});
+}));
+
+/* forms */
+document.querySelectorAll('.lead-form').forEach(f=>f.addEventListener('submit',e=>{
+  e.preventDefault();
+  track('form_submit',{loc:f.dataset.loc,client_band:f.querySelector('select').value});
+  f.style.display='none';f.nextElementSibling.style.display='block';
+}));
+
+/* cta */
+document.querySelectorAll('[data-track="cta_click"]').forEach(a=>a.addEventListener('click',()=>track('cta_click',{loc:a.dataset.loc})));
+
+/* A/B */
+document.getElementById('vA').onclick=()=>{setVariant('A');track('variant_switch');};
+document.getElementById('vB').onclick=()=>{setVariant('B');track('variant_switch');};
+
+/* reveal + scroll depth */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+let depths=[25,50,75,100];
+addEventListener('scroll',()=>{const p=Math.round((scrollY+innerHeight)/document.body.scrollHeight*100);
+  depths=depths.filter(dp=>{if(p>=dp){track('scroll_depth',{pct:dp});return false;}return true;});},{passive:true});
+</script>
+</body>
+</html>
